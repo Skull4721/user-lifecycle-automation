@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint + Pester (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows is where it runs for real; Ubuntu proves the logic is OS-independent.
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Pester and PSScriptAnalyzer
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -Scope CurrentUser -SkipPublisherCheck
+          Install-Module -Name PSScriptAnalyzer -MinimumVersion 1.22.0 -Force -Scope CurrentUser
+          Get-Module -ListAvailable Pester, PSScriptAnalyzer | Select-Object Name, Version | Format-Table
+
+      - name: PSScriptAnalyzer (errors and warnings fail the build)
+        run: |
+          $issues = @()
+          foreach ($path in './UserLifecycle', './scripts') {
+            $issues += Invoke-ScriptAnalyzer -Path $path -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          }
+          $issues | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize -Wrap
+          if ($issues.Count -gt 0) { throw "$($issues.Count) analyzer issue(s)" }
+
+      - name: Pester tests with code coverage
+        run: |
+          Import-Module Pester -MinimumVersion 5.5.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          $config.CodeCoverage.Enabled = $true
+          $config.CodeCoverage.Path = './UserLifecycle'
+          $config.CodeCoverage.OutputPath = 'coverage.xml'
+          $config.TestResult.Enabled = $true
+          Invoke-Pester -Configuration $config
+
+      - name: Demo run of the sample HR file (no Active Directory needed)
+        run: |
+          ./scripts/Invoke-UserLifecycle.ps1 -CsvPath ./samples/hr-feed.csv -Demo -AsOf 2026-12-07 -ReportDirectory ./reports
+          # The sample deliberately contains bad rows and a Domain Admin, so exit code 2 is expected.
+          if ($LASTEXITCODE -ne 2) { throw "Expected exit code 2, got $LASTEXITCODE" }
+          $global:LASTEXITCODE = 0
+
+      - name: Upload demo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-report-${{ matrix.os }}
+          path: reports/
+          if-no-files-found: ignore

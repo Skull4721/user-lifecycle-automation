@@ -1,0 +1,31 @@
+{
+  "UpnSuffix": "corp.lab",
+  "UsernameMaxLength": 20,
+  "DepartmentOus": {
+    "Front Desk": "OU=Front Desk,OU=Users,OU=Corp,DC=corp,DC=lab",
+    "Veterinary": "OU=Veterinary,OU=Users,OU=Corp,DC=corp,DC=lab",
+    "Billing": "OU=Billing,OU=Users,OU=Corp,DC=corp,DC=lab",
+    "IT": "OU=IT,OU=Users,OU=Corp,DC=corp,DC=lab"
+  },
+  "DisabledOu": "OU=Disabled Users,OU=Corp,DC=corp,DC=lab",
+  "BaseGroups": ["All Staff"],
+  "DepartmentGroups": {
+    "Front Desk": ["FrontDesk-Staff", "Printer-FrontDesk"],
+    "Veterinary": ["Vet-Clinical", "XRay-Workstations"],
+    "Billing": ["Billing-Staff", "Finance-Share"],
+    "IT": ["IT-Staff", "IT-Helpdesk-Tier1"]
+  },
+  "TitleGroups": {
+    "*Manager*": ["Managers"],
+    "Veterinarian": ["Rx-Prescribers"]
+  },
+  "ProtectedGroups": [
+    "Domain Admins",
+    "Enterprise Admins",
+    "Schema Admins",
+    "Administrators",
+    "Account Operators",
+    "Backup Operators"
+  ],
+  "RetentionDays": 30
+}

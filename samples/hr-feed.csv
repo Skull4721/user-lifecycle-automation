@@ -1,0 +1,14 @@
+EmployeeId,Action,FirstName,LastName,Department,Title,ManagerEmployeeId,EffectiveDate,Ticket
+E2001,Hire,José,García,Veterinary,Veterinarian,E1001,2026-12-01,HR-5101
+E2002,Hire,Siobhan,O'Brien,Front Desk,Receptionist,E1001,2026-12-01,HR-5102
+E2003,Hire,John,Smith,IT,Help Desk Technician,E1005,2026-12-01,HR-5103
+E2004,Hire,Jordan,Smith,Billing,Billing Specialist,E1001,2026-12-01,HR-5104
+E2005,Hire,Avery,Lee,Billing,Billing Manager,E1001,2030-01-07,HR-5105
+E1004,Change,,,Veterinary,Clinic Manager,,2026-12-01,HR-5106
+E1002,Change,,,Billing,Billing Specialist,E1003,2026-12-01,HR-5107
+E1005,Terminate,,,,,,2026-12-01,INC-10422
+E1003,Terminate,,,,,,2030-06-30,INC-10423
+E2006,Hire,Sam,,IT,Intern,E1005,2026-12-01,HR-5108
+E2007,Hire,Riley,Park,Marketing,Coordinator,E1001,2026-12-01,HR-5109
+E2008,Fire,,,,,,2026-12-01,HR-5110
+E2009,Hire,Casey,Nguyen,IT,Systems Administrator,E1005,12/01/2026,HR-5111
