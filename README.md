@@ -1,5 +1,7 @@
 # User Lifecycle Automation (PowerShell + Active Directory)
 
+[![CI](https://github.com/Skull4721/user-lifecycle-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/Skull4721/user-lifecycle-automation/actions/workflows/ci.yml)
+
 Automates the account work every IT team does by hand: **new hires, role changes and departures**, straight from the HR spreadsheet. Accounts get created in the right place with the right groups, people who change jobs get exactly the access the new job needs, and people who leave are locked out the same day, with a report of everything that changed.
 
 Built as a PowerShell module with safety first: **every change can be previewed with `-WhatIf`, running the same file twice changes nothing, and privileged groups are never touched automatically.**
@@ -113,6 +115,22 @@ The Pester suite covers:
 
 GitHub Actions runs PSScriptAnalyzer (warnings fail the build) and the Pester suite on **Windows and Ubuntu**, then performs a demo run and uploads its report as a build artifact.
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Language | PowerShell 5.1 and 7 |
+| Directory | Active Directory (ActiveDirectory module), with a no-AD demo mode |
+| Input | HR feed CSV, JSON config |
+| Quality | Pester tests with coverage, PSScriptAnalyzer |
+| CI | GitHub Actions on Windows and Linux |
+
+## What CI checks
+
+Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
+
+- **Lint + Pester (windows-latest / ubuntu-latest)**: PSScriptAnalyzer (errors and warnings fail the build); Pester tests with code coverage; Demo run of the sample HR file (no Active Directory needed); Upload demo report
+
 ## Design decisions
 
 - **Plan/apply split:** the same reason Terraform shows a plan before it applies. Reviewing changes before they happen is the safest way to automate identity.
@@ -133,3 +151,7 @@ GitHub Actions runs PSScriptAnalyzer (warnings fail the build) and the Pester su
 - Mailbox handling on departure (convert to shared, forward to the manager)
 - Automatically open a help desk ticket for every "needs manual review" item
 - Send the run report by email or post it to Teams
+
+## License
+
+MIT. See [LICENSE](LICENSE).
