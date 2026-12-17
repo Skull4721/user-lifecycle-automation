@@ -2,13 +2,7 @@
 
 [![CI](https://github.com/Skull4721/user-lifecycle-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/Skull4721/user-lifecycle-automation/actions/workflows/ci.yml)
 
-Automates the account work every IT team does by hand: **new hires, role changes and departures**, straight from the HR spreadsheet. Accounts get created in the right place with the right groups, people who change jobs get exactly the access the new job needs, and people who leave are locked out the same day, with a report of everything that changed.
-
-Built as a PowerShell module with safety first: **every change can be previewed with `-WhatIf`, running the same file twice changes nothing, and privileged groups are never touched automatically.**
-
-## Why this matters
-
-Manual onboarding and offboarding is slow and error-prone. New hires wait days for access, people keep permissions from old jobs, and former employees sometimes keep working accounts, a common way breaches start. This tool turns HR's daily export into consistent, auditable directory changes.
+A PowerShell module for provisioning, updating and deactivating Active Directory accounts from HR CSV exports. Supports dry-run previews (`-WhatIf`), idempotent changes and protected-group safeguards.
 
 ## What it does
 
@@ -24,7 +18,7 @@ Manual onboarding and offboarding is slow and error-prone. New hires wait days f
 - **Preview everything:** `-WhatIf` shows each change without making it, and `-Confirm` asks one change at a time.
 - **Idempotent:** accounts are matched on `employeeID`, not name, so rerunning a file is safe.
 - **Bad input never gets half-applied.** Every row is validated: required fields, date format, known departments, and a ticket number on terminations. A duplicated employee ID rejects every copy, because guessing could disable the wrong person.
-- **Failures are contained.** If a step fails for one person, their remaining steps stop, so nobody ends up half-configured, and everyone else is still processed.
+- **Failures are contained.** If a step fails for one person, their remaining steps stop, so later steps for that user are not attempted and processing continues for other users.
 - **Privileged groups are off-limits.** The config is refused if it would let automation grant Domain Admins, Enterprise Admins and the like.
 - **No secrets in output.** Temporary passwords only ever exist as `SecureString`s and never appear in output, logs or reports.
 - **Names handled properly:** accents and punctuation are handled (José García → `jgarcia`, Siobhan O'Brien → `sobrien`), the 20-character `sAMAccountName` limit is respected even with a number added, and two new hires with the same name in one file get different usernames.
@@ -55,7 +49,7 @@ tests/                Pester 5 tests
 docs/lab-setup.md     build a free AD lab at home
 ```
 
-## Try it in 2 minutes (no Active Directory needed)
+## Run the demo without Active Directory
 
 In PowerShell 7 or Windows PowerShell 5.1:
 
@@ -77,7 +71,7 @@ The sample file is built to show every behavior:
 
 The run exits with code `2`, meaning "done, but some things need a person": the rejected rows and the Domain Admin review.
 
-## Use it on a real (lab) domain
+## Active Directory lab setup
 
 See **[docs/lab-setup.md](docs/lab-setup.md)** to build a free Windows Server lab, create the OUs and groups with `Initialize-LabDirectory.ps1`, and run the feed against real Active Directory. That guide also covers running it on a schedule with a least-privilege service account.
 
@@ -145,7 +139,7 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 - It manages on-premises Active Directory. Microsoft Entra ID (cloud) accounts would need a Microsoft Graph directory implementation, which the directory interface is designed to allow.
 - Group rules are department- and title-based. Anything finer-grained (project access, shared mailboxes) still needs a request and approval process.
 
-## Ideas for later
+## Roadmap
 
 - A Microsoft Graph directory for Entra ID / Microsoft 365, including license assignment
 - Mailbox handling on departure (convert to shared, forward to the manager)
