@@ -60,7 +60,7 @@ On Windows 10/11 Pro, install the AD tools:
 Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
 ```
 
-## Running it on a schedule (how a real company would)
+## Scheduling the automation
 
 - Use a **group Managed Service Account (gMSA)** or a dedicated service account, not Domain Admin.
 - **Delegate only what it needs** on the `Corp` OU (Delegation of Control Wizard): create, disable, move and modify user objects, reset passwords, and modify membership of the groups listed in the config.
